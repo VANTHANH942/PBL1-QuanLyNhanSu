@@ -69,9 +69,10 @@ public:
         cout<< "Tong gio cong: " << tonggiocong() << "h/192h\n";
     }
     
-    virtual double tinhluong(){
-        return luongcoban;
-    }
+    virtual string getchucvu()=0;
+    virtual double tinhluong()=0;
+    virtual string getchitiet()=0;
+    
     double luongthucte(){
         return tinhluong()*(tonggiocong()/192.0);
     }
@@ -90,9 +91,104 @@ public:
         cout <<left << setw(8) << maNV
              <<setw(30) << hoten
              <<setw(12) << ngaysinh
+             <<setw(12) << getchucvu()
              <<setw(15) << phongban
              <<right << setw(5) << tonggiocong() <<"h "
-             <<setw(12) << fixed << setprecision(0) << luongthucte()<<"\n";
+             <<setw(12) << fixed << setprecision(0) << luongthucte()<<" "
+             <<left << getchitiet() << "\n";
+    }
+};
+class Developer : public Nhanvien{
+private:
+	string kynang[3];
+	int OT;
+	double giaOT;
+public:
+	Developer(string ma="", string ten="", string ns="", string pb="", double lcb=0, string kn1="C++", string kn2="Java", string kn3="Python", int ot=0, double giaot=150000) : Nhanvien(ma, ten, ns, pb, lcb){
+		kynang[0]=kn1;
+		kynang[1]=kn2;
+		kynang[2]=kn3;
+		OT=ot;
+		giaOT=giaot;	
+	}
+	string getchucvu() override{return "Developer";}
+	double tinhluong() override{
+		return luongcoban+OT*giaOT;
+	}
+	string getchitiet() override{
+		return kynang[0]+"/"+kynang[1]+"/"+kynang[2]+" | OT:"+ to_string(OT)+"h";
+	}
+	void nhap() override{
+        Nhanvien::nhap();
+        cout << "Nhap 3 ky nang chinh:\n";
+        for(int i = 0; i < 3; i++){
+            cout<< "  Ky nang "<< i+1 <<": ";
+            getline(cin, kynang[i]);
+        }
+        cout<< "So gio OT: ";
+        cin>> OT;
+        cout<< "Don gia OT: ";
+        cin>> giaOT;
+        cin.ignore();
+    }
+};
+class Tester : public Nhanvien{
+private:
+    int sobug;
+    double thuongbug;
+    string loaitest;
+public:
+    Tester(string ma="", string ten="", string ns="", string pb="", double lcb=0, int bug=0, double thuong=50000, string loai="Automation") : Nhanvien(ma, ten, ns, pb, lcb){
+        sobug=bug;
+        thuongbug=thuong;
+        loaitest=loai;
+    }
+    string getchucvu() override{return "Tester";}
+    double tinhluong() override{
+        return luongcoban+sobug*thuongbug;
+    }
+    string getchitiet() override{
+        return loaitest+" | Bug:"+to_string(sobug);
+    }
+    void nhap() override{
+        Nhanvien::nhap();
+        cout<< "Loai kiem thu (Manual/Automation): ";
+        getline(cin, loaitest);
+        cout<< "So bug phat hien: ";
+        cin>> sobug;
+        cout<< "Thuong moi bug: ";
+        cin>> thuongbug;
+        cin.ignore();
+    }
+};
+class QuanLyDuAn : public Nhanvien{
+private:
+    int soduan;
+    double phucap;
+    double hesokpi;
+public:
+    QuanLyDuAn(string ma="", string ten="", string ns="", string pb="", double lcb=0, int da=1, double pc=3000000, double kpi=1.0) : Nhanvien(ma, ten, ns, pb, lcb){
+        soduan=da;
+        phucap=pc;
+        hesokpi=kpi;
+    }
+    string getchucvu() override{return "ProjectMgr";}
+    double tinhluong() override{
+        return luongcoban*hesokpi+soduan*phucap;
+    }
+    string getchitiet() override{
+        string sKpi=to_string(hesokpi).substr(0, 4);
+        return "DA:"+to_string(soduan)+" | KPI:"+sKpi;
+    }
+    void nhap() override {
+        Nhanvien::nhap();
+        cout<<"So du an dang quan ly: ";
+        cin>>soduan;
+        cout<<"Phu cap moi du an: ";
+        cin>>phucap;
+        cout<<"He so KPI(VD:1.0, 1.2): ";
+        cin>>hesokpi;
+        cin.ignore();
     }
 };
 class Quanlynhansu{
@@ -141,18 +237,20 @@ public:
 		return -1;
 	}
 	void dulieumau(){
-		themvaomang(new Nhanvien("001", "Tran Van Thanh", "12/03/2004", "Data", 20000000));
-		themvaomang(new Nhanvien("002", "Nguyen Van Tam", "26/06/2005", "Backend", 18000000));
-		themvaomang(new Nhanvien("003", "Pham Dao Thien", "18/09/2002", "AI", 24000000));
+		themvaomang(new Developer("001", "Tran Thuan Phan", "12/03/2004", "Data", 20000000, "C++", "Python", "SQL", 10, 150000));
+		themvaomang(new Tester("002", "Nguyen Van Tam", "26/06/2005", "Backend", 18000000, 20, 50000, "Automation"));
+		themvaomang(new QuanLyDuAn("003", "Pham Dao Thien", "18/09/2002", "AI", 24000000, 2, 3000000, 1.15));
 	}
 	void intieude(){
 		cout<<left << setw(8) << "Ma NV"
             <<setw(30) << "Ho ten"
             <<setw(12) << "Ngay sinh"
+            <<setw(12) << "Chuc vu"
             <<setw(15) << "Phong ban"
             <<right << setw(7) << "Gio cong"
-            <<setw(12) << "Luong"<<"\n";	
-        cout<<string(86, '-')<<"\n";
+            <<setw(12) << "Luong"<<" "
+			<<left << "Chi tiet\n";	
+        cout<<string(116, '-')<<"\n";
 	}
 	void hienthi(){
 		if (n==0){
@@ -167,6 +265,17 @@ public:
 	}
 	void themNV(){
 		cout<<"\nThem nhan vien\n";
+		cout<<"1. Developer\n";
+        cout<<"2. Tester\n";
+        cout<<"3. Quan ly du an\n";
+        cout<<"Chon loai (1-3): ";
+        int loai;
+        cin>>loai;
+        cin.ignore();
+        if(loai<1 || loai>3){
+            cout<<"Lua chon khong hop le\n";
+            return;
+        }
 		string ma;
 		cout<<"Ma NV:";
 		getline(cin, ma);
@@ -174,7 +283,10 @@ public:
 			cout<<"Ma nhan vien da ton tai\n";
 			return;
 		}
-		Nhanvien*nv=new Nhanvien(ma);
+		Nhanvien*nv=nullptr;
+		if(loai==1) nv=new Developer(ma);
+		else if(loai==2) nv=new Tester(ma);
+		else nv=new QuanLyDuAn(ma);
 		nv->nhap();
 		themvaomang(nv);
 		cout<<"Them thanh cong\n";
@@ -258,6 +370,37 @@ public:
 		}
 		cin.ignore();
 	}
+	void sapxepvathongke(){
+		if (n==0){
+			cout<<"Danh sach trong\n";
+			return;
+		}
+		for(int i=0 ; i<n-1 ; i++){
+			for(int j=i+1 ; j<n ; j++){
+				if(ds[i]->luongthucte() < ds[j]->luongthucte()){
+					Nhanvien* temp= ds[i];
+					ds[i]=ds[j];
+					ds[j]=temp;
+				}
+			}
+		}
+		cout<<"\nDanh sach sau khi sap xep luong giam dan:\n";
+		hienthi();
+		double tongluong=0;
+		int demDev=0, demTest=0, demPM=0;
+        for (int i=0; i<n; i++){
+            tongluong+=ds[i]->luongthucte();
+            string cv=ds[i]->getchucvu();
+            if (cv=="Developer") demDev++;
+            else if (cv=="Tester") demTest++;
+            else demPM++;
+        }
+        cout<<"\n THONG KE QUY LUONG \n";
+        cout<<"Tong nhan su  : "<< n <<" (Dev: "<< demDev <<", Tester: "<< demTest <<", PM: "<< demPM <<")\n";
+        cout<<"Tong quy luong: "<< fixed << setprecision(0) << tongluong <<" VND\n";
+        cout<<"Luong TB      : "<< fixed << setprecision(0) << tongluong/n <<" VND\n";
+        cout<<"Luong cao nhat: "<< ds[0]->getHoTen() <<" ("<< ds[0]->getchucvu() <<") - "<< fixed << setprecision(0) << ds[0]->luongthucte() <<" VND\n";
+	}
 };
 void inMENU(){
 	cout<<"\nQuan ly nhan su\n";
@@ -267,6 +410,7 @@ void inMENU(){
     cout<<"4.Xoa nhan vien\n";
     cout<<"5.Tim kiem nhan vien\n";
     cout<<"6.Xem/Sua bang cham cong\n";
+    cout<<"7.Sap xep va thong ke luong\n";
     cout<<"0.Thoat\n";
     cout<<string(32, '-')<<"\n";
     cout<<"Chon chuc nang:";
@@ -292,12 +436,12 @@ int main(){
 			case 4: ql.xoaNV(); break;
 			case 5: ql.timkiem(); break;
 			case 6: ql.chamcongNV(); break;
+			case 7: ql.sapxepvathongke(); break;
 			case 0: cout<<"Thoat\n"; break;
 			default: cout<<"Khong hop le\n"; 
 		}
 	}while (chon!=0);
 	return 0;
 }
-
 
 
