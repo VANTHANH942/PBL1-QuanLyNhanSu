@@ -93,9 +93,8 @@ public:
              <<setw(12) << ngaysinh
              <<setw(12) << getchucvu()
              <<setw(15) << phongban
-             <<right << setw(5) << tonggiocong() <<"h "
-             <<setw(12) << fixed << setprecision(0) << luongthucte()<<" "
-             <<left << getchitiet() << "\n";
+             <<setw(10) << (to_string(tonggiocong()) + "h")
+             <<fixed << setprecision(0) << luongthucte() << "\n";
     }
 };
 class Developer : public Nhanvien{
@@ -247,10 +246,9 @@ public:
             <<setw(12) << "Ngay sinh"
             <<setw(12) << "Chuc vu"
             <<setw(15) << "Phong ban"
-            <<right << setw(7) << "Gio cong"
-            <<setw(12) << "Luong"<<" "
-			<<left << "Chi tiet\n";	
-        cout<<string(116, '-')<<"\n";
+            <<setw(10) << "Gio cong"
+            << "Luong\n";	
+        cout<<string(97, '-')<<"\n";
 	}
 	void hienthi(){
 		if (n==0){
@@ -332,6 +330,7 @@ public:
 		for(int i=0 ; i<n ; i++){
 			if (ds[i]->getMaNV().find(key) != string::npos || ds[i]->getHoTen().find(key) != string::npos){
 				ds[i]->xuat();
+				cout<< "  -> Chi tiet: "<< ds[i]->getchitiet()<< "\n";
 				co=true;
 			}
 		}
@@ -443,5 +442,3 @@ int main(){
 	}while (chon!=0);
 	return 0;
 }
-
-
